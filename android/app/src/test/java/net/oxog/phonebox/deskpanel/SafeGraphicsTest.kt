@@ -1,8 +1,8 @@
-package net.oxog.phonebox.deskpanel
+package com.mkkk7.phonebox
 
-import net.oxog.phonebox.deskpanel.SafeGraphics.ExitRecord
-import net.oxog.phonebox.deskpanel.SafeGraphics.Mode
-import net.oxog.phonebox.deskpanel.SafeGraphics.State
+import com.mkkk7.phonebox.SafeGraphics.ExitRecord
+import com.mkkk7.phonebox.SafeGraphics.Mode
+import com.mkkk7.phonebox.SafeGraphics.State
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -10,7 +10,7 @@ import org.junit.Test
 
 /** The rule that puts the panel into safe graphics after the phone's GPU driver has crashed the app (SafeGraphics.kt). */
 class SafeGraphicsTest {
-    private val app = "net.oxog.phonebox.deskpanel"
+    private val app = "com.mkkk7.phonebox"
     private val now = 10_000_000_000L
     private val minute = 60_000L
 

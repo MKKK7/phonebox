@@ -21,7 +21,7 @@
 set -euo pipefail
 
 repo="ersinkoc/phonebox"
-package="net.oxog.phonebox.deskpanel"
+package="com.mkkk7.phonebox"
 default_port=8765
 # browsers open no page on these (the Fetch Standard's bad ports), so the settings page could not be reached there
 browser_blocked_ports=" 1719 1720 1723 2049 3659 4045 4190 5060 5061 6000 6566 6665 6666 6667 6668 6669 6679 6697 10080 "

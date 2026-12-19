@@ -1,4 +1,4 @@
-package net.oxog.phonebox.deskpanel
+package com.mkkk7.phonebox
 
 import android.app.ActivityManager
 import android.app.PendingIntent
@@ -170,8 +170,8 @@ class AppUpdate(context: Context, private val link: AgentLink) {
 
     companion object {
         private const val APK_NAME = "PhoneBox-update.apk"
-        private const val ACTION_STATUS = "net.oxog.phonebox.deskpanel.APP_UPDATE_STATUS"
-        private const val EXTRA_ATTEMPT = "net.oxog.phonebox.deskpanel.APP_UPDATE_ATTEMPT"
+        private const val ACTION_STATUS = "com.mkkk7.phonebox.APP_UPDATE_STATUS"
+        private const val EXTRA_ATTEMPT = "com.mkkk7.phonebox.APP_UPDATE_ATTEMPT"
         /** Per read: the agent answers at once (it never fetches from GitHub inside the request), and the APK is ~3 MB. */
         private const val READ_TIMEOUT_MS = 30_000
         /** The release APK is about 3 MB; a body far larger than any release is no APK of ours. */

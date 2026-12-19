@@ -24,7 +24,7 @@ public sealed partial class AdbReverse
     /// and has ended. That one is shared by every adb shell, so one the script did not take stays. No double quotes: the
     /// tests' Windows stand-in for adb is a .cmd file.
     /// </summary>
-    private const string UsbWakeRelease = "am broadcast -f 32 -a net.oxog.phonebox.deskpanel.USB_RECONNECT_WAKE -n net.oxog.phonebox.deskpanel/.UsbWakeReceiver --ez hold false >/dev/null 2>&1; "
+    private const string UsbWakeRelease = "am broadcast -f 32 -a com.mkkk7.phonebox.USB_RECONNECT_WAKE -n com.mkkk7.phonebox/.UsbWakeReceiver --ez hold false >/dev/null 2>&1; "
         + $"if [ -f {UsbScriptHeld} ] && [ x$(cat {UsbScriptHeld}) = x$(cat /proc/sys/kernel/random/boot_id 2>/dev/null) ] && ! grep -q phonebox-usb.sh /proc/$p/cmdline 2>/dev/null; "
         + "then cmd power set-wakelock release PARTIAL_WAKE_LOCK >/dev/null 2>&1; fi";
     /// <summary>There while the port has the other role from the script's swap, with the boot it was swapped in (see the script).</summary>

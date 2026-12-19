@@ -1,4 +1,4 @@
-package net.oxog.phonebox.deskpanel
+package com.mkkk7.phonebox
 
 /**
  * Small decisions of the power standby, kept free of Android types so they run on a plain JVM

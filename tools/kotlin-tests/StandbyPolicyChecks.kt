@@ -1,4 +1,4 @@
-package net.oxog.phonebox.deskpanel
+package com.mkkk7.phonebox
 
 // JVM checks for the power standby's small decisions: StandbyPolicy.kt. Run with: python3 tools/test-bridge-checks.py
 

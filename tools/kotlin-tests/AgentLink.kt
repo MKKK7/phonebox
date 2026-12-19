@@ -1,4 +1,4 @@
-package net.oxog.phonebox.deskpanel
+package com.mkkk7.phonebox
 
 import java.io.InputStream
 import java.util.concurrent.CopyOnWriteArrayList

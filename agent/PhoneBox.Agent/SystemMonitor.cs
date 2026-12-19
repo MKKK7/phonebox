@@ -31,7 +31,9 @@ public sealed record PcSnapshot(double? Cpu, double? CpuTemp, string CpuName, do
     IReadOnlyList<GpuInfo>? Gpus = null, double? CpuPower = null, long Seq = 0, string? RunId = null,
     IReadOnlyList<CpuCoreReading>? CpuCores = null, double? CpuCoreMaxLoad = null,
     double? CpuCoreVoltage = null, double? CpuCoresPower = null, double? SwapUsedGb = null, double? SwapTotalGb = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] PcBatteryReading? Battery = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] PcBatteryReading? Battery = null,
+    // 原厂风扇转速（RPM）：通用采集源读不到时由设备适配器补充，来源在 state.fangcun.readings 里标明
+    double? CpuFanRpm = null, double? GpuFanRpm = null);
 
 /// <summary>Samples CPU, RAM, network, disk and GPU metrics once a second.</summary>
 public sealed partial class SystemMonitor(ILogger<SystemMonitor> log, ConfigStore? config = null) : BackgroundService

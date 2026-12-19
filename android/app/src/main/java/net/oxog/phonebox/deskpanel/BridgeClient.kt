@@ -1,4 +1,4 @@
-package net.oxog.phonebox.deskpanel
+package com.mkkk7.phonebox
 
 /** Talks to the agent's /api/bridge endpoints over whichever route is up (USB, or Wi-Fi after pairing). */
 class BridgeClient(private val link: AgentLink) {

@@ -211,7 +211,7 @@ b47da3d09583268d7bacef2d4375555313bf455af8a3ab16fd4d7ee95082826e  PhoneBoxAgent-
     public void APhoneUpdatedAnotherWayIsNotInstalledAgain()
     {
         // installed by hand after a failed update: the retry ends without installing, so "update available" clears (#353)
-        const string dump = "Packages:\n  Package [net.oxog.phonebox.deskpanel] (3ec2f24):\n    versionCode=47 minSdk=21 targetSdk=35\n    versionName=0.9.26\n";
+        const string dump = "Packages:\n  Package [com.mkkk7.phonebox] (3ec2f24):\n    versionCode=47 minSdk=21 targetSdk=35\n    versionName=0.9.26\n";
         Assert.True(UpdateService.AppCurrentOn(dump, "0.9.26"));
         Assert.True(UpdateService.AppCurrentOn(dump.Replace("0.9.26", "0.9.27"), "0.9.26"));
         Assert.False(UpdateService.AppCurrentOn(dump.Replace("0.9.26", "0.9.25"), "0.9.26"));
@@ -235,7 +235,7 @@ b47da3d09583268d7bacef2d4375555313bf455af8a3ab16fd4d7ee95082826e  PhoneBoxAgent-
         Assert.Null(UpdateService.ForegroundUser(""));
         Assert.Null(UpdateService.ForegroundUser("error: device offline\n"));
 
-        const string app = "Packages:\n  Package [net.oxog.phonebox.deskpanel] (3ec2f24):\n    versionName=0.9.29\n";
+        const string app = "Packages:\n  Package [com.mkkk7.phonebox] (3ec2f24):\n    versionName=0.9.29\n";
         // Samsung's Dual Messenger is user 95
         var both = app + "    User 0: ceDataInode=1 installed=true hidden=false\n    User 95: ceDataInode=2 installed=true hidden=false\n";
         var dualOnly = app + "    User 0: ceDataInode=0 installed=false hidden=false\n    User 95: ceDataInode=2 installed=true hidden=false\n";
@@ -245,7 +245,7 @@ b47da3d09583268d7bacef2d4375555313bf455af8a3ab16fd4d7ee95082826e  PhoneBoxAgent-
         Assert.True(UpdateService.AppInstalledFor(dualOnly, 95));
         Assert.False(UpdateService.AppInstalledFor(dualOnly, 10));          // a user with no line doesn't have it
         Assert.True(UpdateService.AppInstalledFor(app, 0));                 // no per-user lines (an older Android)
-        Assert.False(UpdateService.AppInstalledFor("Unable to find package: net.oxog.phonebox.deskpanel\n", 0));
+        Assert.False(UpdateService.AppInstalledFor("Unable to find package: com.mkkk7.phonebox\n", 0));
         Assert.Null(UpdateService.AppInstalledFor("", 0));
     }
 
@@ -392,8 +392,8 @@ b47da3d09583268d7bacef2d4375555313bf455af8a3ab16fd4d7ee95082826e  PhoneBoxAgent-
     [Fact]
     public async Task AnUpdateNeverInstallsTheAppOnAPhoneWithoutIt()
     {
-        Assert.True(UpdateService.AppInstalledOn("Packages:\n  Package [net.oxog.phonebox.deskpanel] (3ec2f24):\n    versionName=0.9.29\n"));
-        Assert.False(UpdateService.AppInstalledOn("Unable to find package: net.oxog.phonebox.deskpanel\n"));
+        Assert.True(UpdateService.AppInstalledOn("Packages:\n  Package [com.mkkk7.phonebox] (3ec2f24):\n    versionName=0.9.29\n"));
+        Assert.False(UpdateService.AppInstalledOn("Unable to find package: com.mkkk7.phonebox\n"));
         Assert.False(UpdateService.AppInstalledOn("Dexopt state:\n  Unable to find package\n"));
         Assert.Null(UpdateService.AppInstalledOn(""));                 // adb gave no answer: not a guess either way
         Assert.Null(UpdateService.AppInstalledOn(" \r\n"));
@@ -416,7 +416,7 @@ b47da3d09583268d7bacef2d4375555313bf455af8a3ab16fd4d7ee95082826e  PhoneBoxAgent-
                     @echo off
                     if "%4"=="dumpsys" (
                       if "%2"=="SERA" ( echo     versionName=0.0.1 & exit /b 0 )
-                      if "%2"=="SERB" ( echo Unable to find package: net.oxog.phonebox.deskpanel & exit /b 0 )
+                      if "%2"=="SERB" ( echo Unable to find package: com.mkkk7.phonebox & exit /b 0 )
                       if "%2"=="SERD" ( echo     versionName=0.0.1& echo       User 0: ceDataInode=0 installed=false hidden=false& echo       User 95: ceDataInode=7 installed=true hidden=false& exit /b 0 )
                       exit /b 0
                     )
@@ -437,7 +437,7 @@ b47da3d09583268d7bacef2d4375555313bf455af8a3ab16fd4d7ee95082826e  PhoneBoxAgent-
                     "#!/bin/sh",
                     "if [ \"$4\" = \"dumpsys\" ]; then",
                     "  if [ \"$2\" = \"SERA\" ]; then echo '    versionName=0.0.1'; fi",
-                    "  if [ \"$2\" = \"SERB\" ]; then echo 'Unable to find package: net.oxog.phonebox.deskpanel'; fi",
+                    "  if [ \"$2\" = \"SERB\" ]; then echo 'Unable to find package: com.mkkk7.phonebox'; fi",
                     "  if [ \"$2\" = \"SERD\" ]; then printf '    versionName=0.0.1\\n      User 0: ceDataInode=0 installed=false hidden=false\\n      User 95: ceDataInode=7 installed=true hidden=false\\n'; fi",
                     "  exit 0",
                     "fi",

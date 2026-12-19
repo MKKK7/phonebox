@@ -45,7 +45,7 @@ role() { dumpsys usb 2>/dev/null | sed -n 's/^ *power_role=//p' | head -n 1; }
 # of a script that was killed outright, so the script notes it in $HELD and only a lock noted there is let go. One that
 # another adb shell already holds is used as it is ("shared"): neither noted nor let go, or this would end that one's
 # lock. With none the script still works, but a phone that sleeps meanwhile may only find the computer once it wakes.
-WAKE="am broadcast -f 32 -a net.oxog.phonebox.deskpanel.USB_RECONNECT_WAKE -n net.oxog.phonebox.deskpanel/.UsbWakeReceiver --ez hold"
+WAKE="am broadcast -f 32 -a com.mkkk7.phonebox.USB_RECONNECT_WAKE -n com.mkkk7.phonebox/.UsbWakeReceiver --ez hold"
 want=0  # 1: deciding or trying, the processor should stay on
 lock=   # who holds it: app, cmd, shared (another adb shell), none (nobody could), empty (not asked)
 asked=0

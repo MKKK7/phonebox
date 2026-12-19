@@ -1,4 +1,4 @@
-package net.oxog.phonebox.deskpanel
+package com.mkkk7.phonebox
 
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

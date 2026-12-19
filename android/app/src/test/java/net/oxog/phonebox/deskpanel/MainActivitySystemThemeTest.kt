@@ -1,4 +1,4 @@
-package net.oxog.phonebox.deskpanel
+package com.mkkk7.phonebox
 
 import android.content.res.Configuration
 import android.view.ViewGroup

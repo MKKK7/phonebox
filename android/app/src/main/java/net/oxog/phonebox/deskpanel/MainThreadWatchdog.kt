@@ -1,4 +1,4 @@
-package net.oxog.phonebox.deskpanel
+package com.mkkk7.phonebox
 
 /**
  * #1291: notices a main thread that stops answering. [tick] runs on a thread of its own every few seconds: it posts a

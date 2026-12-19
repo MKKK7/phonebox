@@ -1,4 +1,4 @@
-package net.oxog.phonebox.deskpanel
+package com.mkkk7.phonebox
 
 /** [UNKNOWN]: the text was sent but no answer came back (the link's 504), so it may well be on the Mac already.
  *  [PAIR_AGAIN]: the Mac refused this phone's key (401): it was paired again or got a new key. */

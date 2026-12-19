@@ -1,3 +1,7 @@
+# Workspace-only SDK and generated packages
+.dotnet/
+artifacts/
+
 # .NET
 bin/
 obj/
@@ -54,6 +58,8 @@ tools/ui-tests/test-results/
 
 *.log
 *.txt
+# G15 helper 的来源与许可证声明必须随代码和安装包发布
+!/helpers/g15/SOURCES.txt
 # Python bytecode
 __pycache__/
 *.pyc

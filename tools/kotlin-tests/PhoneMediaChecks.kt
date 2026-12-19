@@ -1,4 +1,4 @@
-package net.oxog.phonebox.deskpanel
+package com.mkkk7.phonebox
 
 // JVM checks for the phone's own music in the Now playing widget: PhoneMediaModel.kt. Run with: python3 tools/test-bridge-checks.py
 
@@ -9,7 +9,7 @@ private fun check(name: String, ok: Boolean) {
     println("PASS: $name")
 }
 
-private const val OWN = "net.oxog.phonebox.deskpanel"
+private const val OWN = "com.mkkk7.phonebox"
 
 private fun s(pkg: String, playing: Boolean = false, paused: Boolean = false, title: Boolean = true) = SessionFacts(pkg, playing, paused, title)
 

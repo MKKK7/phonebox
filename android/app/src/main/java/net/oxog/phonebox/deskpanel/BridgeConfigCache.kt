@@ -1,4 +1,4 @@
-package net.oxog.phonebox.deskpanel
+package com.mkkk7.phonebox
 
 /**
  * Whether the computer's "Show phone notifications" switch is on, asked of the agent (/api/config) at most once a minute.

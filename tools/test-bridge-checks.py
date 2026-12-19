@@ -46,7 +46,7 @@ def main():
         raise SystemExit("ERROR: missing source files: " + ", ".join(missing))
     subprocess.run(["java", "-cp", compiler_cp, "org.jetbrains.kotlin.cli.jvm.K2JVMCompiler", "-no-stdlib", "-no-reflect",
                     "-jvm-target", "17", "-classpath", classpath, "-d", str(output), *map(str, sources)], check=True, timeout=120)
-    for main_class in ("net.oxog.phonebox.deskpanel.BridgeChecksKt", "net.oxog.phonebox.deskpanel.NotificationFilterChecksKt", "net.oxog.phonebox.deskpanel.PhoneMediaChecksKt", "net.oxog.phonebox.deskpanel.StandbyPolicyChecksKt"):
+    for main_class in ("com.mkkk7.phonebox.BridgeChecksKt", "com.mkkk7.phonebox.NotificationFilterChecksKt", "com.mkkk7.phonebox.PhoneMediaChecksKt", "com.mkkk7.phonebox.StandbyPolicyChecksKt"):
         result = subprocess.run(["java", "-cp", str(output) + os.pathsep + classpath, main_class], timeout=120)
         if result.returncode != 0:
             raise SystemExit(result.returncode)

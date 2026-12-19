@@ -1,4 +1,4 @@
-package net.oxog.phonebox.deskpanel
+package com.mkkk7.phonebox
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame

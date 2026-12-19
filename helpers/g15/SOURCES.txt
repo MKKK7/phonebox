@@ -1,0 +1,17 @@
+G15 显示 helper 来源与许可
+
+文件：g15_display.py
+许可：GNU General Public License version 3（GPL-3.0-only）；完整条款见 LICENSE。
+本程序按现状提供，不附带适销性或特定用途适用性的担保。
+
+参考与改写来源：方寸（NEAR）unified/hardware.py
+固定版本：https://github.com/MKKK7/NEAR/blob/6616e4ec7d1fd6c339fcbf5d3b85ef644a6e2c92/unified/hardware.py
+原许可：https://github.com/MKKK7/NEAR/blob/6616e4ec7d1fd6c339fcbf5d3b85ef644a6e2c92/unified/LICENSE
+来源为私有仓库，随包提供本 helper 完整源码和 GPLv3，不依赖收件人访问原仓库。
+
+修改日期：2026-12-19。
+本版本将 GNOME Mutter 与 logind 操作放到仅使用标准输入/输出 JSON 的本机进程；
+加入原子持久化恢复记录、文件互斥、写后回读、失败回滚、屏幕身份匹配及唯一活动屏幕保护。
+不包含 ThermoDesk HTTP 服务。
+
+分发时须保留本文件、LICENSE 和 g15_display.py 源码，不得将此 helper 标为 MIT。

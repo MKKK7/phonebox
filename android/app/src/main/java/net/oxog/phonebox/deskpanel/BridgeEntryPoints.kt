@@ -1,4 +1,4 @@
-package net.oxog.phonebox.deskpanel
+package com.mkkk7.phonebox
 
 import android.content.ComponentName
 import android.content.Context
@@ -13,7 +13,7 @@ import android.os.Build
  */
 object BridgeEntryPoints {
     /** The alias with the tile long-press filter (AndroidManifest.xml); an alias has no class to name. */
-    const val TILE_PREFERENCES = "net.oxog.phonebox.deskpanel.BridgeTilePreferences"
+    const val TILE_PREFERENCES = "com.mkkk7.phonebox.BridgeTilePreferences"
 
     /** Syncs both clipboard entry points and the notification listener to their switches. Safe to call often. */
     fun update(context: Context) {
@@ -27,7 +27,7 @@ object BridgeEntryPoints {
         val pm = context.packageManager
         val names = mutableListOf(SendToMacActivity::class.java.name, BridgeBootReceiver::class.java.name, TILE_PREFERENCES)
         // by name, and only from Android 7: the tile class extends TileService, which older systems do not have
-        if (Build.VERSION.SDK_INT >= 24) names += "net.oxog.phonebox.deskpanel.SendClipboardTile"
+        if (Build.VERSION.SDK_INT >= 24) names += "com.mkkk7.phonebox.SendClipboardTile"
         for (name in names) setComponent(pm, ComponentName(context.packageName, name), on)
     }
 

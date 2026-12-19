@@ -45,7 +45,7 @@ def main():
     subprocess.run(["java", "-cp", compiler_cp, "org.jetbrains.kotlin.cli.jvm.K2JVMCompiler", "-no-stdlib", "-no-reflect",
                     "-jvm-target", "17", "-classpath", classpath, "-d", str(output), *map(str, sources)], check=True, timeout=60)
     result = subprocess.run(["java", "-cp", str(output) + os.pathsep + classpath,
-                             "net.oxog.phonebox.deskpanel.AgentStreamChecksKt", args.mode], timeout=30)
+                             "com.mkkk7.phonebox.AgentStreamChecksKt", args.mode], timeout=30)
     if result.returncode != 0 or args.mode != "verify":
         raise SystemExit(result.returncode)
     check_agent_link(compiler_cp, classpath, output)
@@ -83,7 +83,7 @@ open class Context {
     open fun getSystemService(name: String): Any? = null
     private val prefs = mutableMapOf<String, SharedPreferencesImpl>()
     open fun getSharedPreferences(name: String, mode: Int): SharedPreferences = prefs.getOrPut(name) { SharedPreferencesImpl() }
-    open val packageName: String get() = "net.oxog.phonebox.deskpanel"
+    open val packageName: String get() = "com.mkkk7.phonebox"
     open val packageManager: android.content.pm.PackageManager get() = android.content.pm.PackageManager()
     open val contentResolver: ContentResolver get() = ContentResolver()
     open fun getString(resId: Int, vararg args: Any): String = "err:$resId"
@@ -125,7 +125,7 @@ object WebViewCompat { @JvmStatic fun getCurrentWebViewPackage(ctx: android.cont
     "AndroidWebkitStubs.kt": """package android.webkit
 object WebSettings { @JvmStatic fun getDefaultUserAgent(ctx: android.content.Context): String = "" }
 """,
-    "RStubs.kt": """package net.oxog.phonebox.deskpanel
+    "RStubs.kt": """package com.mkkk7.phonebox
 object R { object string { const val pair_failed_unreachable = 1; const val pair_failed_code = 2; const val pair_failed_answer = 3; const val pair_failed_certificate = 4 } }
 // No certificate pin from the agent yet, so AgentLink never uses USB here: these checks cover Wi-Fi.
 object UsbKey { fun pin(context: android.content.Context): String? = null; fun get(context: android.content.Context): String = "k" }
@@ -192,7 +192,7 @@ internal class Tok(val s: String) {
 internal fun parseObj(s: String): MutableMap<String, Any?> = (Tok(s).next() as JSONObject).map
 internal fun parseArray(s: String): Collection<*> = (Tok(s).next() as JSONArray).list
 """,
-    "AgentLinkChecks.kt": """package net.oxog.phonebox.deskpanel
+    "AgentLinkChecks.kt": """package com.mkkk7.phonebox
 import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
@@ -496,7 +496,7 @@ def check_agent_link(compiler_cp: str, classpath: str, base_out: Path) -> None:
                     "-jvm-target", "17", "-classpath", classpath, "-d", str(cls_dir), *map(str, src_files)],
                    check=True, timeout=60)
     res = subprocess.run(["java", "-cp", str(cls_dir) + os.pathsep + classpath,
-                          "net.oxog.phonebox.deskpanel.AgentLinkChecksKt", str(pfx)], timeout=30)
+                          "com.mkkk7.phonebox.AgentLinkChecksKt", str(pfx)], timeout=30)
     if res.returncode != 0:
         raise SystemExit(res.returncode)
 

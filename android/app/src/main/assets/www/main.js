@@ -19,6 +19,7 @@ import './widgets/sky.js';
 import './widgets/web.js';
 import './widgets/photos.js';
 import './widgets/controls.js';
+import './widgets/device-control.js';
 import './widgets/console.js';
 import './widgets/dictate.js';
 import './widgets/camera.js';
@@ -150,6 +151,10 @@ let configRequest = 0;
 let appliedConfigRequest = 0;
 let writeBarrier = 0; // config reads numbered below this started before the panel's own last write
 export let online = null;
+// Freeze hardware actions as soon as a switch is requested, before the native proxy changes its target.
+export let pcSwitching = false;
+export let pcTargetEpoch = 0;
+let pcSwitchFrom = '';
 let offlineGeneration = 0;
 export let lastTouch = Date.now();
 export let lastUserTouch = 0;     // last real touch or key (rules wait a while after it)
@@ -197,7 +202,7 @@ export let pushVersion = null;
 export const D = { state: null, quotas: null, llamaswap: null, work: null, procs: null, procsApp: null, push: {}, weather: null, calendar: null, notes: store.get('notes', []) };
 
 export const HIST = 90;
-export const hist = { cpu: [], gpu: [], ram: [], swap: [], vram: [], down: [], up: [], ping: [], gputemp: [], cputemp: [], hotspot: [], gpupower: [], gpuclock: [], cpupower: [], pcbattery: [], cpuclock: [], cpuclockavg: [] };
+export const hist = { cpu: [], gpu: [], ram: [], swap: [], vram: [], down: [], up: [], ping: [], gputemp: [], cputemp: [], hotspot: [], gpupower: [], gpuclock: [], cpupower: [], pcbattery: [], cpuclock: [], cpuclockavg: [], cpufan: [], gpufan: [] };
 export const pushHist = (k, v) => { const a = hist[k]; a.push(v ?? 0); if (a.length > HIST) a.shift(); };
 // the agent numbers its samples (pc.seq); a state sent again for a media or volume change carries the same one and
 // adds no point, so the charts move once per sample. Agents before seq send none: every state adds a point, as before
@@ -242,8 +247,14 @@ export async function api(path, method = 'GET', timeout = 2500) {
       // The same stalled code cache lookup affects fetch. Never extend the lifetime of a control action.
       const r = await fetch(API + path, { method, keepalive: !!window.__pbRecovered && method === 'GET',
         signal: ctl.signal, cache: 'no-store', headers: { ...PANEL_HEADERS, 'X-PhoneBox-Timeout': String(timeout) } });
-      if (!r.ok) throw Object.assign(new Error('HTTP ' + r.status), { status: r.status });
       const ct = r.headers.get('content-type') || '';
+      if (!r.ok) {
+        // The body of a refused request says what went wrong (the agent explains a refused action), so the caller
+        // gets it instead of only the status code.
+        const e = Object.assign(new Error('HTTP ' + r.status), { status: r.status });
+        try { e.body = ct.includes('json') ? await r.json() : await r.text(); } catch (_) {}
+        throw e;
+      }
       // Awaited on purpose: the timer is cleared in finally, so returning the promise unawaited let a response that
       // sent its headers and then stalled hold the caller for good, past its own deadline.
       return ct.includes('json') ? await r.json() : await r.text();
@@ -1014,6 +1025,10 @@ export function metricOf(key, o) {
 }
 
 export const METRICS = {
+  cpufan: { label: 'CPU fan', name: 'CPU fan', color: '--cpu', unit: 'RPM', max: () => Math.max(3000, ...hist.cpufan) * 1.1,
+    val: (s) => Number.isFinite(s.pc?.cpuFanRpm) ? s.pc.cpuFanRpm : null },
+  gpufan: { label: 'GPU fan', name: 'GPU fan', color: '--gpu', unit: 'RPM', max: () => Math.max(3000, ...hist.gpufan) * 1.1,
+    val: (s) => Number.isFinite(s.pc?.gpuFanRpm) ? s.pc.gpuFanRpm : null },
   cpuclock: clockMetric('cpuclock', 'CPU clock (max)', '--cpu'),
   cpuclockavg: clockMetric('cpuclockavg', 'CPU clock (avg)', '--gpuclock'),
   cpuclockcore: coreClock(1),
@@ -3028,7 +3043,7 @@ export function handleEvent(e) {
   else if (e.kind === 'reload') location.reload();
 }
 
-export const WIDGET_ICONS = { equalizer: '🎚️', phoneapps: '📱', camera: '📹', dictate: '🎙️', spectrum: '📶', 'app-console': '🎛️', discord: '💬', 'discord-bar': '🔊', 'discord-chat': '🗨️', 'discord-pings': '📣', steam: '👥', 'steam-activity': '🔔', slack: '💼', bambu: '🖨️', klipper: '🖨️', octoprint: '🖨️', truenas: '🗄️', websites: '🌐', trello: '🗂️', mail: '✉️', jellyfin: '🎬', rules: '⚡', chargecare: '🔋', nextup: '⏭️', moon: '🌙', wordclock: '🔤', clock: '🕒', weather: '⛅', forecast: '🌦️', media: '🎵', 'audio-devices': '🎧', clipboard: '📋', 'computer-time': '⌛', lyrics: '🎤', stat: '📈', gauge: '⏲️', chart: '📊', meters: '💾', gpu: '🎮', games: '🕹️', quotas: '✳️', sessions: '🤖', 'llama-swap': '🦙', 'hermes-office': '☿',
+export const WIDGET_ICONS = { 'device-control': '🎛️', equalizer: '🎚️', phoneapps: '📱', camera: '📹', dictate: '🎙️', spectrum: '📶', 'app-console': '🎛️', discord: '💬', 'discord-bar': '🔊', 'discord-chat': '🗨️', 'discord-pings': '📣', steam: '👥', 'steam-activity': '🔔', slack: '💼', bambu: '🖨️', klipper: '🖨️', octoprint: '🖨️', truenas: '🗄️', websites: '🌐', trello: '🗂️', mail: '✉️', jellyfin: '🎬', rules: '⚡', chargecare: '🔋', nextup: '⏭️', moon: '🌙', wordclock: '🔤', clock: '🕒', weather: '⛅', forecast: '🌦️', media: '🎵', 'audio-devices': '🎧', clipboard: '📋', 'computer-time': '⌛', lyrics: '🎤', stat: '📈', gauge: '⏲️', chart: '📊', meters: '💾', gpu: '🎮', games: '🕹️', quotas: '✳️', sessions: '🤖', 'llama-swap': '🦙', 'hermes-office': '☿',
   github: '🐙', gitea: '🍵', 'github-stars': '⭐', processes: '⚙️', shortcuts: '🎛️', button: '🔘', worldclock: '🌍', calendar: '📅', pomodoro: '🍅', focushistory: '📈', countdown: '⏳', note: '📝', command: '💻', 'ha-voice': '🎙️',
   push: '📡', mqtt: '🛰️', inbox: '📬', label: '🔤', analog: '🕰️', progress: '📆', stopwatch: '⏱️', timer: '⏲️', alarm: '⏰', counter: '🔢', pet: '💧', breathe: '🫁', quote: '💬',
   checklist: '✅', battery: '🔋', topprocs: '🔥', quotaring: '🎯', volume: '🔊', sun: '🌅', air: '🍃', 'prayer-times': '🕌', hackernews: '📰', hadash: '🏡', feeds: '🗞️', photos: '🖼️', exchange: '💱', crypto: '🪙', image: '🖼️', pcswitch: '🖥️', pagebuttons: '🧭', 'plex-queue': '🎛️', 'phone-queue': '🎛️', 'plex-playlists': '🎶', 'spotify-library': '🎶' };
@@ -4239,7 +4254,11 @@ export function pairedPcs() {
 }
 /** Makes another paired computer the one used over Wi-Fi; the app then reloads the panel from it. */
 export function switchPc(pc) {
-  if (!pc || pc.active || !bridge?.selectPc) return;
+  if (!pc || pc.active || pcSwitching || !bridge?.selectPc) return;
+  pcSwitchFrom = D.state?.fangcun?.instanceId || D.state?.host || '';
+  pcSwitching = true;
+  pcTargetEpoch++;
+  emit('state');
   haptic(); toast(t('panel.switchingPc', { name: pc.name || t('panel.otherComputer') }));
   setTimeout(() => bridge.selectPc(pc.id), 300);
 }
@@ -5676,6 +5695,10 @@ export function applyState(s, replayGen = null) {
   if (fresh || replayGen === evGen) for (const e of s.events || []) evOffer(e);
   if (!fresh) return replayGen === evGen;
   const shownMedia = effectiveMedia(s.media); // s.media stays the agent's own reading (see above)
+  const oldTarget = D.state?.fangcun?.instanceId || D.state?.host || '';
+  const newTarget = s.fangcun?.instanceId || s.host || '';
+  if (oldTarget && newTarget && oldTarget !== newTarget) pcTargetEpoch++;
+  if (pcSwitching && newTarget && newTarget !== pcSwitchFrom) pcSwitching = false;
   D.state = s;
   media = shownMedia;
   setOnline(true);
@@ -5715,6 +5738,10 @@ export function applyState(s, replayGen = null) {
       pushHist('ping', s.ping?.ms);
       pushHist('gputemp', pc.gpu?.temp);
       pushHist('cputemp', pc.cpuTemp);
+      // Missing RPM is an absent sensor; zero remains a valid stopped-fan reading.
+      for (const [key, value] of [['cpufan', pc.cpuFanRpm], ['gpufan', pc.gpuFanRpm]]) {
+        if (Number.isFinite(value)) pushHist(key, value); else hist[key].length = 0;
+      }
       pushHist('hotspot', pc.gpu?.hotSpot);
       pushHist('gpupower', pc.gpu?.power ?? pc.gpu?.powerPct);
       pushHist('gpuclock', pc.gpu?.clock);

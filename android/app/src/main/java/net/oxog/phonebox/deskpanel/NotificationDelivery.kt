@@ -1,4 +1,4 @@
-package net.oxog.phonebox.deskpanel
+package com.mkkk7.phonebox
 
 /**
  * Sends what is waiting in the [DeliveryQueue] to the Mac, one batch at a time, and decides what must never be sent:

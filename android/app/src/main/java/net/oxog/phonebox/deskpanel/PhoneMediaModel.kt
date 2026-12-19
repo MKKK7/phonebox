@@ -1,4 +1,4 @@
-package net.oxog.phonebox.deskpanel
+package com.mkkk7.phonebox
 
 /**
  * The rules behind showing the phone's own music in the panel's Now playing widget, kept free of Android types so they run

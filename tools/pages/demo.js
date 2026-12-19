@@ -21,13 +21,13 @@
     lo + (hi - lo) * (0.5 + 0.5 * Math.sin((2 * Math.PI * (now() - START)) / 1000 / period + phase)) + rnd(-noise, noise);
 
   const SHORTCUTS = [
-    ['terminal', 'Terminal', '⌨️', '#4b5563'], ['code', 'VS Code', '📝', '#2f80ed'], ['browser', 'Browser', '🌐', '#0ea5e9'],
-    ['files', 'Files', '📁', '#e5b84b'], ['music', 'Spotify', '🎧', '#1db954'], ['chat', 'Discord', '💬', '#6366f1'],
-    ['snip', 'Snip', '✂️', '#14b8a6'], ['taskmgr', 'Task Manager', '📊', '#22c55e'], ['mute', 'Mute', '🔇', '#f59e0b'],
-    ['screenoff', 'Screen Off', '🌙', '#8b5cf6'], ['lock', 'Lock', '🔒', '#ef4444'], ['settings', 'Settings', '⚙️', '#94a3b8'],
+    ['terminal', '终端', '⌨️', '#4b5563'], ['code', 'VS Code', '📝', '#2f80ed'], ['browser', '浏览器', '🌐', '#0ea5e9'],
+    ['files', '文件', '📁', '#e5b84b'], ['music', 'Spotify', '🎧', '#1db954'], ['chat', 'Discord', '💬', '#6366f1'],
+    ['snip', '截图', '✂️', '#14b8a6'], ['taskmgr', '任务管理器', '📊', '#22c55e'], ['mute', '静音', '🔇', '#f59e0b'],
+    ['screenoff', '息屏', '🌙', '#8b5cf6'], ['lock', '锁定', '🔒', '#ef4444'], ['settings', '设置', '⚙️', '#94a3b8'],
   ].map(([id, label, icon, color]) => ({ id, label, icon, color, cmd: id === 'mute' ? 'builtin:mute' : 'demo', args: null, toggle: false }));
   const PAGES = ['home', 'dashboard', 'ai', 'work', 'system', 'procs', 'deck', 'music', 'status', 'ambient', 'world', 'daily', 'markets', 'feeds', 'focus', 'calm', 'clock', 'automation', 'planner', 'nightstand', 'weekend', 'focuswork',
-    'codexbar', 'devops', 'audio-deck', 'stream-deck', 'meeting-deck', 'development-deck', 'music-deck', 'system-deck', 'desktop', 'music-visualizer', 'hermes', 'second-brain', 'weather', 'truenas'];
+    'codexbar', 'devops', 'audio-deck', 'stream-deck', 'meeting-deck', 'development-deck', 'music-deck', 'system-deck', 'desktop', 'music-visualizer', 'hermes', 'second-brain', 'weather', 'truenas', 'p16', 'g15'];
 
   let catalog = null;
   async function loadCatalog() {
@@ -42,13 +42,24 @@
   };
 
   async function loadConfig() {
-    let c = store.get('pb-demo-config', null);
-    if (c) return c;
     const { templates, widgets } = await loadCatalog();
-    // A tab can save a layout while the first catalog request is still pending.
-    c = store.get('pb-demo-config', null);
-    if (c) return c;
+    // 目录加载期间其他标签页可能已保存布局，必须在加载后读取配置。
+    let c = store.get('pb-demo-config', null);
     const byId = Object.fromEntries(templates.map((t) => [t.id, t]));
+    if (c?.display?.language) return c;
+    window.PhoneBoxI18n?.setLang('zh');
+    const translate = (text) => window.PhoneBoxI18n?.tc(text) ?? text;
+    if (c) {
+      // 旧演示只翻译未改名的模板页和默认快捷键，保留布局及自定义名称。
+      const defaultLabels = { terminal: 'Terminal', browser: 'Browser', files: 'Files', snip: 'Snip',
+        taskmgr: 'Task Manager', mute: 'Mute', screenoff: 'Screen Off', lock: 'Lock', settings: 'Settings' };
+      c = { ...c, display: { ...c.display, language: 'zh' },
+        pages: (c.pages || []).map((p) => p.title === byId[p.id]?.title ? { ...p, title: translate(p.title) } : p),
+        shortcuts: (c.shortcuts || []).map((s) => s.label === defaultLabels[s.id]
+          ? { ...s, label: SHORTCUTS.find((d) => d.id === s.id)?.label ?? s.label } : s) };
+      store.set('pb-demo-config', c);
+      return c;
+    }
     const rule = (r) => ({ enabled: true, match: null, value: null, page: null, text: null, level: null, key: null, pushValue: null, whileActive: true, shortcut: null,
       priority: 5, forSec: 0, cooldownMin: 0, days: null, during: null, countdownSec: null, op: null, arg: null, ...r });
     const action = (id, label, kind, target, value = 0) => ({ id, label, kind, target, argument: null, value, device: null });
@@ -68,7 +79,7 @@
       deviceSerial: null, adbPath: null,
       weather: { city: 'Tallinn', lat: 59.437, lon: 24.745, unit: 'celsius', model: '' },
       night: { enabled: false, start: '00:30', end: '07:30', brightness: 0.02 },
-      display: { appearance: null, showSeconds: true, newYearShow: true, hour12: false, idleReturnSec: 0, vibrate: true, confirmHighRiskSecondTap: true, volumeKeys: true, orientation: 'landscape', theme: 'default', eInk: false, accent: '#2dd4bf',
+      display: { language: 'zh', appearance: null, showSeconds: true, newYearShow: true, hour12: false, idleReturnSec: 0, vibrate: true, confirmHighRiskSecondTap: true, volumeKeys: true, orientation: 'landscape', theme: 'default', eInk: false, accent: '#2dd4bf',
         pixelShift: false, idleDimMin: 0,
         artTint: true, autoBrightness: false, nightWhenDark: false, nightWhenUnreachable: false, unreachableNightDelayMin: 5, proximityWake: true, pin: false, homeScreen: false, keepAwake: true, openOnConnect: true, followComputerLock: false,
         homePage: null, switchCountdownSec: 3, touchGraceSec: 20, minDwellSec: 15, holdMaxMin: 30 },
@@ -90,7 +101,7 @@
           }
           return options;
         };
-        return { appearance: null, id, title: t.title, icon: t.icon, enabled: true, idleSec: null, widgets: t.widgets.map((w) => {
+        return { appearance: null, id, title: translate(t.title), icon: t.icon, enabled: true, idleSec: null, widgets: t.widgets.map((w) => {
           const n = (seen[w.type] = (seen[w.type] || 0) + 1);
           const control = w.type === 'docker' || /^obs(-|$)/.test(w.type) ? { control: true } : {};
           return { ...w, id: n === 1 ? w.type : `${w.type}-${n}`, options: { ...defaultsFor(w.type), ...(w.options || {}), ...control } };
@@ -333,17 +344,83 @@
     else return false;
     return true;
   }
+  // The Fangcun device controls the panel shows: made-up snapshots that follow the demo system (Windows is the P16,
+  // Linux the G15), with the controls, choices and reasons the real agent reports.
+  const FANGCUN = {
+    p16: {
+      device: 'p16', label: '七彩虹 P16 Pro IXA1',
+      controls: [
+        { id: 'mode', label: '运行模式', value: 'entertainment', writable: true, choices: [{ id: 'performance', label: '性能', enabled: true }, { id: 'entertainment', label: '娱乐', enabled: true }, { id: 'quiet', label: '安静', enabled: true }] },
+        { id: 'fan', label: '风扇策略', value: 'auto', writable: true, choices: [{ id: 'auto', label: '自动', enabled: true }, { id: 'maximum', label: '最大', enabled: true }, { id: 'iqst', label: 'IQST', enabled: true }, { id: 'turbo', label: 'Turbo', enabled: false, reason: '当前模式或设备能力不支持此风扇策略。' }] },
+        { id: 'silent', label: '寂静风扇', value: 'off', writable: true, choices: [{ id: 'on', label: '开启', enabled: true }, { id: 'off', label: '关闭', enabled: true }] },
+        { id: 'low-refresh', label: '低刷新率', value: 'off', writable: false, reason: '仅支持安静模式，且需要设备报告低刷新率能力。', choices: [{ id: 'on', label: '开启', enabled: false }, { id: 'off', label: '关闭', enabled: false }] },
+        { id: 'display', label: '屏幕组合', value: 'all', writable: true, choices: [{ id: '23', label: '屏幕 2＋3', enabled: true }, { id: '3', label: '仅屏幕 3', enabled: true }, { id: 'all', label: '全部屏幕', enabled: true }] },
+        { id: 'display-refresh', label: '刷新屏幕状态', value: null, writable: true, choices: [{ id: 'refresh', label: '刷新', enabled: true }] },
+        { id: 'display-restore', label: '恢复上次屏幕组合', value: null, writable: true, choices: [{ id: 'restore', label: '恢复', enabled: true }] },
+        { id: 'lcd', label: '内屏 LCD 电源', value: 'on', writable: false, reason: 'LCD 高权限 worker 尚未迁移；请通过原厂程序操作。', choices: [{ id: 'on', label: '恢复', enabled: false }, { id: 'off', label: '关闭', enabled: false }] },
+      ],
+      readings: { cpuTemp: 58, gpuTemp: 61, cpuFanRpm: 2100, gpuFanRpm: 2400, gpuPower: 88, vramUsedGb: 3.2, vramTotalGb: 16 },
+    },
+    g15: {
+      device: 'g15', label: 'Dell G15',
+      controls: [
+        { id: 'mode', label: '电源模式', value: 'balanced', writable: true, choices: [{ id: 'power-saver', label: '省电', enabled: true }, { id: 'balanced', label: '平衡', enabled: true }, { id: 'performance', label: '性能', enabled: true }] },
+        { id: 'fan', label: '双风扇增压', value: '40', writable: true, choices: [0, 20, 40, 60, 80, 100].map((v) => ({ id: String(v), label: v + '%', enabled: true })) },
+        { id: 'display', label: '屏幕组合', value: 'internal', writable: true, choices: [{ id: 'internal', label: '仅内屏', enabled: true }, { id: 'clone', label: '复制', enabled: true }, { id: 'extend', label: '扩展', enabled: true }, { id: 'external', label: '仅外屏', enabled: true }] },
+        { id: 'lcd', label: '内屏', value: 'on', writable: false, reason: 'GNOME 显示接口不可用，请检查桌面会话、Python Gio 和随包 helper。', choices: [{ id: 'on', label: '开启', enabled: false }, { id: 'off', label: '关闭', enabled: false }] },
+      ],
+      readings: { cpuTemp: 54, gpuTemp: 57, cpuFanRpm: 3200, gpuFanRpm: 3100, gpuPower: null, vramUsedGb: null, vramTotalGb: null },
+    },
+  };
+  const fangcunValues = {};   // the value each control holds after an action in the demo
+  let fangcunLast = null;
+  // The demo system decides the device: Windows runs the P16, Linux the G15, anything else has no adapter.
+  const demoOs = () => window.__demoOs || 'windows';
+  const fangcunKey = () => (demoOs() === 'linux' ? 'g15' : demoOs() === 'windows' ? 'p16' : null);
+  function fangcunState() {
+    const key = fangcunKey();
+    if (!key) return { device: 'unsupported', label: '设备控制', available: false, problem: '当前系统没有对应的原厂控制适配器。', controls: [], readings: {}, sampledAtMs: now(), lastResult: null, instanceId: 'demo-fangcun' };
+    const base = FANGCUN[key];
+    return {
+      device: base.device, label: base.label, available: true, problem: null, instanceId: 'demo-fangcun', sampledAtMs: now(), lastResult: fangcunLast,
+      controls: base.controls.map((c) => ({ ...c, value: Object.prototype.hasOwnProperty.call(fangcunValues, c.id) ? fangcunValues[c.id] : c.value })),
+      readings: { ...base.readings },
+    };
+  }
+  // The agent checks the layout: an action only runs for a widget whose control permission is on.
+  async function fangcunAllowed(widget) {
+    const [pageId, widgetId] = String(widget).split('/');
+    const page = (await config()).pages?.find((p) => p.id === pageId);
+    return page?.widgets?.find((w) => w.id === widgetId)?.options?.control === true;
+  }
+  async function fangcunAction(q) {
+    const widget = q.get('widget') || '', action = q.get('action') || '', value = q.get('value') || '', requestId = q.get('requestId') || '';
+    if (!requestId || !action || !value) return [400, { ok: false, message: '操作参数不完整或超出范围。' }];
+    // the answer belongs to the computer that was asked: another one (or another agent run) refuses it
+    if (q.get('host') !== 'DESK-PC' || q.get('target') !== 'demo-fangcun') return [409, { ok: false, message: '电脑连接已变化，请刷新状态后重新操作。' }];
+    if (!await fangcunAllowed(widget)) return [403, { ok: false, message: '请在电脑布局编辑器中启用当前设备组件的控制权限。' }];
+    const base = FANGCUN[fangcunKey()];
+    const control = base?.controls.find((c) => c.id === action);
+    const choice = control?.choices.find((c) => String(c.id) === value);
+    if (!control || control.writable === false || !choice || choice.enabled === false) return [409, { ok: false, message: '当前设备不支持此操作或选项。' }];
+    fangcunValues[action] = value;
+    fangcunLast = '已应用并回读确认：' + (choice.label || value);
+    return [200, { ok: true, message: fangcunLast }];
+  }
   function state(since) {
     const [title, artist, album, dur] = TRACKS[player.track];
+    const fangcun = fangcunState();
     return {
-      update: window.__demoUpdate || null, ts: now(), host: 'DESK-PC', os: window.__demoOs || 'windows', phoneMic: window.__demoPhoneMic || null, cfgVersion: cfgVersion(), pushVersion, evSeq: seq, rules: ['music'], rulesPaused: rulesPaused > now() ? rulesPaused : null,
+      update: window.__demoUpdate || null, ts: now(), host: 'DESK-PC', os: demoOs(), phoneMic: window.__demoPhoneMic || null, cfgVersion: cfgVersion(), pushVersion, evSeq: seq, rules: ['music'], rulesPaused: rulesPaused > now() ? rulesPaused : null,
       events: since == null ? [] : events.filter((e) => e.seq > since),
       pc: {
         cpu: Math.max(1, wave(37, 8, 46, 0, 6)), cpuName: 'AMD Ryzen 9 7950X 16-Core Processor', cpuTemp: wave(60, 52, 68), cpuPower: wave(41, 38, 96, 2, 4),
         cpuCores: Array.from({ length: 16 }, (_, i) => ({ number: i + 1, clockMhz: wave(30, 3200, 5400, i, 40) })),
+        // the fan speeds the Fangcun device reports; an agent that does not measure them leaves them out
+        cpuFanRpm: fangcun.readings.cpuFanRpm, gpuFanRpm: fangcun.readings.gpuFanRpm,
         ramUsedGb: wave(120, 21, 24), ramTotalGb: 64, swapUsedGb: wave(90, 1.2, 2.4), swapTotalGb: 8, netDownBps: Math.max(0, wave(23, 0.2e6, 9e6, 0, 1e6)), netUpBps: Math.max(0, wave(17, 40e3, 600e3, 1, 50e3)),
         uptimeSec: 3 * 86400 + 5 * 3600 + Math.floor((now() - START) / 1000), seq: Math.floor(now() / 1000),
-        battery: (window.__demoOs || 'windows') === 'windows' ? { percent: 72, status: 'battery', secondsRemaining: 8100 } : null,
+        battery: demoOs() === 'windows' ? { percent: 72, status: 'battery', secondsRemaining: 8100 } : null,
         disks: [{ name: 'C:', usedGb: 612, totalGb: 1000, isSystem: true }, { name: 'D:', usedGb: 1450, totalGb: 2000 }, { name: 'E:', usedGb: 310, totalGb: 4000 }],
         ...(() => {
           const gpus = [
@@ -359,6 +436,8 @@
       },
       media: { app: 'Spotify', title, artist, album, durMs: dur, posMs: position(), playing: player.playing, canSeek: true, artId: player.track + 1 },
       audio: { ...audio },
+      // the device the panel's device controls read: made up, but the same shape as the agent's snapshot
+      fangcun,
       ping: { host: '1.1.1.1', ms: wave(13, 9, 16), avgMs: 12, lossPct: 0 },
       // the microphone is "in use" for 20 s of every minute, to show the On air widget
       privacy: (() => { const on = (now() / 1000) % 60 < 20; return { mic: on, camera: false, micApps: on ? ['Zoom'] : [], cameraApps: [] }; })(),
@@ -982,6 +1061,11 @@
     }
     if (path.startsWith('/api/controls/command/') && method === 'POST') return json(await controlCommand(path.split('/').pop(), q));
     if (path === '/api/state') return json(state(q.has('ev') ? +q.get('ev') : null));
+    // the device controls answer like the agent: one action, checked against the layout and the device's own choices
+    if (path === '/api/fangcun/action' && method === 'POST') {
+      const [status, body] = await fangcunAction(q);
+      return json(body, status);
+    }
     // the agent always sends each widget's minimum size; the demo has it once the catalog is loaded, so with card editing on (the
     // only thing that reads it) the config waits for it. Specs that hold the catalog back never switch that on.
     if (path === '/api/config') { if ((await config()).display?.phoneCardEdit === true) await loadCatalog().catch(() => {}); return json({ version: cfgVersion(), config: publicConfig(await config()) }); }

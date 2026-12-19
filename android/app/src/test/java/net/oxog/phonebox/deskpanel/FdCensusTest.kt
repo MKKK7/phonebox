@@ -1,4 +1,4 @@
-package net.oxog.phonebox.deskpanel
+package com.mkkk7.phonebox
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -23,7 +23,7 @@ class FdCensusTest {
         assertEquals("memory", FdCensus.kindOf("/dev/ashmem"))
         assertEquals("memory", FdCensus.kindOf("/memfd:jit-cache (deleted)"))
         assertEquals("device", FdCensus.kindOf("/dev/binder"))
-        assertEquals("file", FdCensus.kindOf("/data/user/0/net.oxog.phonebox.deskpanel/shared_prefs/panel-ui.xml"))
+        assertEquals("file", FdCensus.kindOf("/data/user/0/com.mkkk7.phonebox/shared_prefs/panel-ui.xml"))
     }
 
     @Test

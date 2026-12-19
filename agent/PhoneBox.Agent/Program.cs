@@ -122,6 +122,9 @@ builder.Services.AddSingleton<PlexControl>();
 builder.Services.AddSingleton<JellyfinMonitor>();
 builder.Services.AddSingleton<ControlDeck>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<ControlDeck>());
+// 方寸原厂设备控制：Windows 走 P16，Linux 走 G15；只在有组件请求时读取硬件状态
+builder.Services.AddSingleton<FangcunService>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<FangcunService>());
 builder.Services.AddSingleton<PushStore>();
 builder.Services.AddSingleton<StockService>();
 // Phone bridge (macOS only): clipboard sharing with the paired phone. Every switch is off until Settings turns it on.
@@ -453,7 +456,7 @@ app.MapPost("/api/pair/start", (ConfigStore cfg, PairingCodes codes) =>
     var hosts = Lan.Addresses(lan.ExtraHosts);
     var fingerprint = Lan.Fingerprint(lanCert);
     var link = PairingCodes.Link(Environment.MachineName, fingerprint, lanCfg.Port, hosts, code);
-    var apk = $"https://github.com/ersinkoc/phonebox/releases/download/v{AppPaths.Version}/PhoneBox-{AppPaths.Version}.apk";
+    var apk = $"https://github.com/MKKK7/phonebox/releases/download/v{AppPaths.Version}/PhoneBox-{AppPaths.Version}.apk";
     return Results.Json(new
     {
         enabled = true,
@@ -926,6 +929,16 @@ object State(IServiceProvider sp, long? ev, bool includeAndroid = true, string? 
 {
     var upd = sp.GetRequiredService<UpdateService>();
     var push = sp.GetRequiredService<PushStore>();
+    // 原厂设备状态与通用遥测的字段回退：通用来源读不到的风扇转速由原厂来源补充，
+    // 两者都有时以通用来源为准，缺失仍显示为空
+    var fangcun = sp.GetRequiredService<FangcunService>().Read();
+    var pc = sp.GetRequiredService<SystemMonitor>().Read() is { } reading
+        ? reading with
+        {
+            CpuFanRpm = reading.CpuFanRpm ?? fangcun.Readings.CpuFanRpm,
+            GpuFanRpm = reading.GpuFanRpm ?? fangcun.Readings.GpuFanRpm,
+        }
+        : null;
     return new
     {
         update = upd.Status(includeAndroid) is { } u && (u.AppUpdate || u.AgentUpdate) ? new { latest = u.Latest, app = u.AppUpdate, agent = u.AgentUpdate, wifiApk = includeAndroid && upd.WifiApk } : null,
@@ -936,7 +949,7 @@ object State(IServiceProvider sp, long? ev, bool includeAndroid = true, string? 
         pushVersion = push.Version,
         evSeq = push.Seq,
         events = ev is { } since ? push.Since(since).Where(e => e.Reaches(device)).ToList() : [],
-        pc = sp.GetRequiredService<SystemMonitor>().Read(), // a panel reads it: GPU data is wanted (#1474)
+        pc = pc, // a panel reads it: GPU data is wanted (#1474)
         // the last reading only: a widget that shows the media asks for fresh ones through GET /api/media (#523)
         media = sp.GetRequiredService<ControlDeck>().EffectiveMedia(sp.GetRequiredService<MediaMonitor>().Peek()),
         audio = sp.GetRequiredService<AudioControl>().Snapshot(),
@@ -950,6 +963,8 @@ object State(IServiceProvider sp, long? ev, bool includeAndroid = true, string? 
         toggles = Shortcuts.States(sp.GetRequiredService<ConfigStore>().Get(), push, sp.GetRequiredService<AudioControl>()),
         cycles = Shortcuts.CycleStates(sp.GetRequiredService<ConfigStore>().Get()),
         phoneMic = sp.GetRequiredService<PhoneMic>().PhoneState(phoneMicCaptured),
+        // 原厂设备能力与状态：Windows 的 P16 与 Linux 的 G15，由本机后台读取，手机只发组件内的固定选项
+        fangcun,
         // Windows "follow the computer lock": while the session is locked, a panel with Standby on lets go of its screen hold
         sessionLocked = WindowsSessionState.Locked,
     };
@@ -1493,6 +1508,15 @@ bool PhoneMicCaptured(IServiceProvider sp, int localPort, string? authorization)
 app.MapGet("/api/state", (long? ev, HttpContext ctx) =>
     Results.Json(State(ctx.RequestServices, ev, !RequestGate.IsIosApp(ctx.Request.Headers), ctx.Request.Headers["X-PhoneBox-Device"].ToString(),
         PhoneMicCaptured(ctx.RequestServices, ctx.Connection.LocalPort, ctx.Request.Headers.Authorization.ToString()))));
+
+// 原厂设备控制：手机只发组件内既有的选项编号和目标电脑，不发命令、路径或地址。
+// 目标电脑用主机名加本次后台实例标识核对：切换电脑或后台重启后，迟到的旧请求不再作用。
+app.MapPost("/api/fangcun/action", async (string? widget, string? action, string? value, string? requestId, string? host,
+    string? target, HttpRequest req, FangcunService fangcun, CancellationToken ct) =>
+{
+    var (status, result) = await fangcun.Act(req.Headers["X-PhoneBox-Device"].ToString(), widget, host, target, requestId, action, value);
+    return Results.Json(new { ok = result.Ok, message = result.Message }, statusCode: status);
+});
 
 // Live stream (server-sent events) for the phone: "state" every second, "event" as soon as one happens, "work" when it
 // changes. The Android shell keeps one connection open instead of polling; the panel falls back to polling without it.

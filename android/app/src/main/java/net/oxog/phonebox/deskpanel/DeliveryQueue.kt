@@ -1,4 +1,4 @@
-package net.oxog.phonebox.deskpanel
+package com.mkkk7.phonebox
 
 /**
  * Notifications that could not reach the Mac, kept in memory for a short while: at most [max], none older than [ttlMs]

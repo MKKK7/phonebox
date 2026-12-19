@@ -59,7 +59,7 @@ param(
 if ($PSBoundParameters.ContainsKey('Port') -and ($Port -lt 1024 -or $Port -gt 65535)) { throw '-Port must be between 1024 and 65535.' }
 
 $Repo = 'ersinkoc/phonebox'
-$Package = 'net.oxog.phonebox.deskpanel'
+$Package = 'com.mkkk7.phonebox'
 $DefaultPort = 8765
 # browsers open no page on these (the Fetch Standard's bad ports), so the settings page could not be reached there
 $BrowserBlockedPorts = @(1719, 1720, 1723, 2049, 3659, 4045, 4190, 5060, 5061, 6000, 6566, 6665, 6666, 6667, 6668, 6669, 6679, 6697, 10080)

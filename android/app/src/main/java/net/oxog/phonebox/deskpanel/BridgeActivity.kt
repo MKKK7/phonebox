@@ -1,4 +1,4 @@
-package net.oxog.phonebox.deskpanel
+package com.mkkk7.phonebox
 
 import android.Manifest
 import android.app.Activity
@@ -277,7 +277,7 @@ class BridgeActivity : Activity() {
             if (Build.VERSION.SDK_INT >= 33) intent.getParcelableExtra(key, ComponentName::class.java)
             else @Suppress("DEPRECATION") intent.getParcelableExtra<ComponentName>(key)
         } catch (_: RuntimeException) { null } // exported: an extra that cannot be read counts as another tile
-        return tile == null || tile.packageName != packageName || tile.className != "net.oxog.phonebox.deskpanel.SendClipboardTile"
+        return tile == null || tile.packageName != packageName || tile.className != "com.mkkk7.phonebox.SendClipboardTile"
     }
 
     // the setting is "pkg/Class:pkg/Class": compare whole package names, so another app whose name starts with ours does not count

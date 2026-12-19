@@ -60,6 +60,53 @@
     <None Update="THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <!-- 设备原厂控制：Windows 的 P16 辅助程序（由 native/P16/Build.ps1 构建）与 Linux 的 G15 显示助手。
+       两者都随包发布，但都不监听端口：控制只由本机的 PhoneBox 后台发起。
+       P16 辅助程序在发布前现编（见 BuildFangcunP16），所以不放在这里静态收集；G15 助手是脚本，随包带上即可。 -->
+  <ItemGroup Condition="!$(TargetFramework.Contains('-windows'))">
+    <None Include="..\..\helpers\g15\**\*" Exclude="..\..\helpers\g15\__pycache__\**\*"
+          Link="helpers/g15/%(RecursiveDir)%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- P16 辅助程序用 .NET Framework 的 csc 编译（目标机是 Windows 11，自带 .NET Framework 4.8），
+       只能在 Windows 上构建，且只随 Windows 包发布。 -->
+  <PropertyGroup Condition="'$(OS)' == 'Windows_NT'">
+    <FangcunP16BuildScript>$(MSBuildProjectDirectory)\..\..\native\P16\Build.ps1</FangcunP16BuildScript>
+    <FangcunP16Output>$(MSBuildProjectDirectory)\..\..\native\P16\build\Fangcun\P16</FangcunP16Output>
+    <!-- 有 pwsh 就用 pwsh，否则用系统自带的 Windows PowerShell（发布机上一定在） -->
+    <FangcunP16Shell Condition="Exists('$(ProgramFiles)\PowerShell\7\pwsh.exe')">$(ProgramFiles)\PowerShell\7\pwsh.exe</FangcunP16Shell>
+    <FangcunP16Shell Condition="'$(FangcunP16Shell)' == ''">$(SystemRoot)\System32\WindowsPowerShell\v1.0\powershell.exe</FangcunP16Shell>
+  </PropertyGroup>
+
+  <Target Name="BuildFangcunP16" BeforeTargets="AssignTargetPaths"
+          Condition="$(TargetFramework.Contains('-windows')) and Exists('$(FangcunP16BuildScript)')">
+    <Exec Command="&quot;$(FangcunP16Shell)&quot; -NoProfile -File &quot;$(FangcunP16BuildScript)&quot;" />
+  </Target>
+
+  <!-- 原厂辅助程序不进发布项列表：单文件发布会把 .exe/.dll 收进宿主，
+       而 DisplayConfig.dll 必须以磁盘上的独立文件存在。这里直接复制，
+       输出目录与发布目录各一份，子目录（screens\vendor）原样保留。 -->
+  <Target Name="IncludeFangcunP16" AfterTargets="Build" DependsOnTargets="BuildFangcunP16"
+          Condition="$(TargetFramework.Contains('-windows')) and Exists('$(FangcunP16BuildScript)')">
+    <ItemGroup>
+      <FangcunP16Files Include="$(FangcunP16Output)\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(FangcunP16Files)"
+          DestinationFiles="@(FangcunP16Files->'$(OutDir)Fangcun\P16\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+  </Target>
+
+  <Target Name="PublishFangcunP16" AfterTargets="CopyFilesToPublishDirectory" DependsOnTargets="BuildFangcunP16"
+          Condition="$(TargetFramework.Contains('-windows')) and Exists('$(FangcunP16BuildScript)') and '$(PublishDir)' != ''">
+    <ItemGroup>
+      <FangcunP16PublishFiles Include="$(FangcunP16Output)\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(FangcunP16PublishFiles)"
+          DestinationFiles="@(FangcunP16PublishFiles->'$(PublishDir)Fangcun\P16\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+  </Target>
+
   <ItemGroup>
     <EmbeddedResource Include="config.default.json" LogicalName="config.default.json" />
     <EmbeddedResource Include="config.default.linux.json" LogicalName="config.default.linux.json" />

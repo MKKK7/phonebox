@@ -1,4 +1,4 @@
-package net.oxog.phonebox.deskpanel
+package com.mkkk7.phonebox
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -7,12 +7,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PhoneAppRulesTest {
-    private val own = "net.oxog.phonebox.deskpanel"
+    private val own = "com.mkkk7.phonebox"
     private val launcher = listOf(
         "org.mozilla.firefox" to "org.mozilla.fenix.HomeActivity",
         "com.example.mail" to "com.example.mail.Inbox",
         "com.example.mail" to "com.example.mail.Compose",
-        own to "net.oxog.phonebox.deskpanel.MainActivity",
+        own to "com.mkkk7.phonebox.MainActivity",
     )
 
     @Test

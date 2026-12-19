@@ -1,4 +1,4 @@
-package net.oxog.phonebox.deskpanel
+package com.mkkk7.phonebox
 
 /** What the filter needs to know about one posted notification. Built from a StatusBarNotification by the listener. */
 data class NotificationInfo(

@@ -1,4 +1,4 @@
-package net.oxog.phonebox.deskpanel
+package com.mkkk7.phonebox
 
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -22,7 +22,7 @@ class UsbWakeReceiver : BroadcastReceiver() {
     }
 
     companion object {
-        const val ACTION = "net.oxog.phonebox.deskpanel.USB_RECONNECT_WAKE"
+        const val ACTION = "com.mkkk7.phonebox.USB_RECONNECT_WAKE"
         const val EXTRA_HOLD = "hold"
         /** What the script looks for in the output of "am broadcast". */
         const val RESULT_DONE = 1

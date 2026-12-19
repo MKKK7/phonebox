@@ -143,6 +143,9 @@ jobs:
           cache-dependency-path: agent/**/*.csproj
       - name: Unit tests
         run: dotnet test agent/PhoneBox.Agent.Tests --nologo
+      - name: G15 display recovery tests (Linux file locks and persistence)
+        if: matrix.rid == 'linux-x64'
+        run: python3 -I -X utf8 agent/PhoneBox.Agent.Tests/FangcunG15DisplayTests.py -v
       - name: Local packaging staging cleanup
         if: matrix.rid == 'win-x64'
         shell: pwsh
@@ -163,6 +166,28 @@ jobs:
       # the same build as the release (release.yml), so a pull request runs what ships
       - name: Publish agent (self-contained, single file)
         run: dotnet publish agent/PhoneBox.Agent -c Release -f ${{ matrix.tfm }} -r ${{ matrix.rid }} --self-contained true -p:PublishSingleFile=true -o out --nologo
+      # 单文件发布会把随包文件收进宿主，原厂辅助程序必须仍以独立文件存在。
+      - name: Check the OEM helpers are separate files in the published folder
+        shell: pwsh
+        run: |
+          if ('${{ matrix.rid }}' -like 'win-*') {
+            $required = @(
+              'Fangcun/P16/PhoneBox.P16.exe', 'Fangcun/P16/PhoneBox.P16.exe.config',
+              'Fangcun/P16/Aeris-LICENSE', 'Fangcun/P16/DisplayConfig-LICENSE',
+              'Fangcun/P16/screens/StrictTopology.dll', 'Fangcun/P16/screens/Common.ps1',
+              'Fangcun/P16/screens/Persistence.ps1', 'Fangcun/P16/screens/ScreenCommand.ps1',
+              'Fangcun/P16/screens/Watchdog.ps1', 'Fangcun/P16/screens/vendor/DisplayConfig.dll',
+              'Fangcun/P16/screens/vendor/DisplayConfigType.ps1xml', 'Fangcun/P16/screens/vendor/LICENSE'
+            )
+          } elseif ('${{ matrix.rid }}' -like 'linux-*') {
+            $required = @('helpers/g15/g15_display.py', 'helpers/g15/LICENSE', 'helpers/g15/SOURCES.txt')
+          } else {
+            $required = @()
+          }
+          foreach ($file in $required) {
+            if (-not (Test-Path -LiteralPath (Join-Path 'out' $file))) { Write-Error "发布目录缺少 $file"; exit 1 }
+          }
+          Write-Output "published helpers present: $($required.Count) file(s)"
       # The release signs with PhoneBox's own certificate (#269); here the same action signs with a throwaway one, so
       # every change tests the step each release depends on, without a secret (pull requests from forks have none).
       - name: Throwaway signing certificate (macOS)
