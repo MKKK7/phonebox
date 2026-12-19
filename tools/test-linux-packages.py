@@ -16,7 +16,8 @@ out, deb, rpm = pathlib.Path(args.out), pathlib.Path(args.deb), pathlib.Path(arg
 repo = pathlib.Path(__file__).resolve().parent.parent
 sha = lambda data: hashlib.sha256(data).hexdigest()
 
-agent_files = {f.name: f for f in out.iterdir() if f.is_file()}
+# 随包文件可能分布在子目录里（如 G15 显示助手在 helpers/g15），这里按相对路径收集全部文件。
+agent_files = {f.relative_to(out).as_posix(): f for f in out.rglob('*') if f.is_file()}
 assert 'PhoneBoxAgent' in agent_files and 'packaged' not in agent_files, sorted(agent_files)
 extra = {  # what the packages add around the agent, with its expected content (None: checked on its own)
     'usr/bin/phonebox-agent': None,

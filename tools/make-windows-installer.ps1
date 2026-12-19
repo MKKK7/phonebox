@@ -29,6 +29,10 @@ if (-not (Test-Path -LiteralPath $notices)) { throw "THIRD-PARTY-NOTICES.txt is 
 # Microsoft.Data.Sqlite ships SQLite as a loose native library, and the single-file agent loads it from its own folder.
 $sqlite = Join-Path (Split-Path $exePath) 'e_sqlite3.dll'
 if (-not (Test-Path -LiteralPath $sqlite)) { throw "e_sqlite3.dll is missing next to $exePath (Microsoft.Data.Sqlite's native library)" }
+# The OEM helper programs (P16) are published in a subfolder and must stay separate files on disk: the agent loads
+# them from its own folder. The installer has to place them there too.
+$fangcun = Join-Path (Split-Path $exePath) 'Fangcun'
+if (-not (Test-Path -LiteralPath $fangcun)) { throw "the Fangcun folder is missing next to $exePath (the OEM helper programs)" }
 # The only other loose DLL next to the self-contained single-file agent is aspnetcorev2_inprocess.dll, the ASP.NET Core
 # module for hosting under IIS; the agent runs on Kestrel and never loads it, which test-windows-installer.ps1 shows by
 # running the installed copy without it. Any other DLL would be something the agent needs: stop here instead of leaving it out.
@@ -38,7 +42,7 @@ if ($loose) { throw "Native libraries next to $exePath ($($loose.Name -join ', '
 New-Item -ItemType Directory -Force $OutDir | Out-Null
 $out = (Resolve-Path -LiteralPath $OutDir).Path
 
-& $iscc "/DAppVersion=$Version" "/DSourceExe=$exePath" "/DSourceNotices=$notices" "/DSourceSqlite=$sqlite" "/DOutDir=$out" /Qp (Join-Path $root 'packaging\windows\PhoneBox.iss')
+& $iscc "/DAppVersion=$Version" "/DSourceExe=$exePath" "/DSourceNotices=$notices" "/DSourceSqlite=$sqlite" "/DSourceFangcun=$fangcun" "/DOutDir=$out" /Qp (Join-Path $root 'packaging\windows\PhoneBox.iss')
 if ($LASTEXITCODE) { throw "Inno Setup failed ($LASTEXITCODE)" }
 
 $setup = Join-Path $out "PhoneBox-$Version-win-x64-setup.exe"

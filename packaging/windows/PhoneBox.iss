@@ -10,6 +10,7 @@
 ;   SourceExe      the published PhoneBoxAgent.exe (signed, when the release signs it)
 ;   SourceNotices  THIRD-PARTY-NOTICES.txt
 ;   SourceSqlite   e_sqlite3.dll, Microsoft.Data.Sqlite's native library (loose next to the agent on Windows)
+;   SourceFangcun  the Fangcun folder of the published output: the OEM helper programs (P16) that must stay separate files
 ;   OutDir         where PhoneBox-<version>-win-x64-setup.exe is written
 
 #ifndef AppVersion
@@ -23,6 +24,9 @@
 #endif
 #ifndef SourceSqlite
   #error Pass /DSourceSqlite=path\to\e_sqlite3.dll
+#endif
+#ifndef SourceFangcun
+  #error Pass /DSourceFangcun=path\to\Fangcun
 #endif
 #ifndef OutDir
   #define OutDir "."
@@ -67,6 +71,8 @@ Source: "{#SourceNotices}"; DestDir: "{app}"; Flags: ignoreversion
 ; SQLite's native library, which the agent loads from its own folder (Microsoft.Data.Sqlite). It stays loose next to the
 ; executable on Windows; see the note in PhoneBox.Agent.csproj.
 Source: "{#SourceSqlite}"; DestDir: "{app}"; Flags: ignoreversion
+; 原厂辅助程序（P16 桥与屏幕脚本）：它们必须以独立文件存在，运行时从程序目录下的 Fangcun 子目录读取。
+Source: "{#SourceFangcun}\*"; DestDir: "{app}\Fangcun"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 ; the same shortcuts scripts\install.ps1 and the tray menu make, so they recognise each other
