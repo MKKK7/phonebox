@@ -22,7 +22,9 @@ module.exports = defineConfig({
     trace: 'retain-on-failure',
   },
   webServer: {
-    command: `${python} "${path.join(root, 'tools', 'pages', 'build.py')}" "${site}" && ${python} "${path.join(__dirname, 'serve.py')}" "${site}" 8781`,
+    // The tests assert the interface in English, so the demo they run is built in English (the public demo page
+    // is Chinese; tools/pages/build.py takes the language as its second argument).
+    command: `${python} "${path.join(root, 'tools', 'pages', 'build.py')}" "${site}" en && ${python} "${path.join(__dirname, 'serve.py')}" "${site}" 8781`,
     url: 'http://127.0.0.1:8781/panel/',
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,

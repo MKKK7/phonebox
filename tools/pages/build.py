@@ -14,8 +14,8 @@ def version():
     return re.search(r'<Version>([^<]+)</Version>', (AGENT / 'PhoneBox.Agent.csproj').read_text(encoding='utf-8'))[1]
 
 
-def demo_tag(panel=False, relay=False):
-    return f'<script src="../demo.js" data-version="{version()}"{" data-panel" if panel else ""}{" data-relay" if relay else ""}></script>\n'
+def demo_tag(panel=False, relay=False, language='zh'):
+    return f'<script src="../demo.js" data-version="{version()}" data-language="{language}"{" data-panel" if panel else ""}{" data-relay" if relay else ""}></script>\n'
 
 
 def landing_html():
@@ -30,23 +30,23 @@ def landing_html():
     return html
 
 
-def panel_html(relay=False):
+def panel_html(relay=False, language='zh'):
     """The panel's index.html with the demo API loaded first (a classic script, before the ES modules)."""
     html = (WWW / 'index.html').read_text(encoding='utf-8')
     tag = '<script type="module" src="main.js"></script>'
     assert tag in html
-    return html.replace(tag, demo_tag(panel=True, relay=relay) + tag)
+    return html.replace(tag, demo_tag(panel=True, relay=relay, language=language) + tag)
 
 
-def settings_html(relay=False):
+def settings_html(relay=False, language='zh'):
     """The real settings page with the demo API loaded before its script."""
     html = (AGENT / 'settings.html').read_text(encoding='utf-8')
     assert '<script>' in html
-    return (html.replace('<script>', demo_tag(relay=relay) + '<script>', 1)
+    return (html.replace('<script>', demo_tag(relay=relay, language=language) + '<script>', 1)
             .replace('href="/favicon.ico"', 'href="../favicon.ico"').replace('src="/favicon.ico"', 'src="../favicon.ico"'))
 
 
-def build(out):
+def build(out, language='zh'):
     if out.exists(): shutil.rmtree(out)
     (out / 'panel').mkdir(parents=True)
     (out / 'settings').mkdir()
@@ -55,8 +55,8 @@ def build(out):
     for name in ('widgets.json', 'templates.json'): shutil.copy(AGENT / name, out / name)
     shutil.copy(AGENT / 'phonebox.ico', out / 'favicon.ico')
     shutil.copytree(WWW, out / 'panel', dirs_exist_ok=True, ignore=shutil.ignore_patterns('index.html'))
-    (out / 'panel' / 'index.html').write_text(panel_html(), encoding='utf-8')
-    (out / 'settings' / 'index.html').write_text(settings_html(), encoding='utf-8')
+    (out / 'panel' / 'index.html').write_text(panel_html(language=language), encoding='utf-8')
+    (out / 'settings' / 'index.html').write_text(settings_html(language=language), encoding='utf-8')
     # the target of the pairing QR code (Settings › Wi-Fi › Pair a phone over Wi-Fi): hands the link to the app
     (out / 'pair').mkdir()
     shutil.copy(PAGES / 'pair.html', out / 'pair' / 'index.html')
@@ -64,4 +64,6 @@ def build(out):
 
 
 if __name__ == '__main__':
-    build(Path(sys.argv[1] if len(sys.argv) > 1 else '_site').resolve())
+    # 演示的语言：默认中文（公开演示页），界面回归测试用英文断言，因此测试用的构建传 en。
+    lang = sys.argv[2] if len(sys.argv) > 2 else 'zh'
+    build(Path(sys.argv[1] if len(sys.argv) > 1 else '_site').resolve(), language=lang)

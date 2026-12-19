@@ -5,6 +5,9 @@
   'use strict';
   const ROOT = new URL('.', document.currentScript.src).href;
   const VERSION = document.currentScript.dataset.version || 'demo'; // stamped by tools/pages/build.py from the agent's version
+  // 演示界面的语言：构建时决定（tools/pages/build.py 的第二个参数）。公开演示页用中文，
+  // 界面回归测试按英文断言，因此测试用的构建传 en。
+  const LANGUAGE = document.currentScript.dataset.language || 'zh';
   const realFetch = window.fetch.bind(window);
   const bc = new BroadcastChannel('phonebox-demo');
   const START = Date.now();
@@ -20,11 +23,17 @@
   const wave = (period, lo, hi, phase = 0, noise = 0) =>
     lo + (hi - lo) * (0.5 + 0.5 * Math.sin((2 * Math.PI * (now() - START)) / 1000 / period + phase)) + rnd(-noise, noise);
 
+  // 快捷键的名字按演示语言给出：中文演示用中文，英文构建（界面回归测试）用英文。
+  const SHORTCUT_NAMES = {
+    zh: { terminal: '终端', browser: '浏览器', files: '文件', snip: '截图', taskmgr: '任务管理器', mute: '静音', screenoff: '息屏', lock: '锁定', settings: '设置' },
+    en: { terminal: 'Terminal', browser: 'Browser', files: 'Files', snip: 'Snip', taskmgr: 'Task Manager', mute: 'Mute', screenoff: 'Screen Off', lock: 'Lock', settings: 'Settings' },
+  };
+  const shortcutName = (id) => (SHORTCUT_NAMES[LANGUAGE] || SHORTCUT_NAMES.zh)[id] || id;
   const SHORTCUTS = [
-    ['terminal', '终端', '⌨️', '#4b5563'], ['code', 'VS Code', '📝', '#2f80ed'], ['browser', '浏览器', '🌐', '#0ea5e9'],
-    ['files', '文件', '📁', '#e5b84b'], ['music', 'Spotify', '🎧', '#1db954'], ['chat', 'Discord', '💬', '#6366f1'],
-    ['snip', '截图', '✂️', '#14b8a6'], ['taskmgr', '任务管理器', '📊', '#22c55e'], ['mute', '静音', '🔇', '#f59e0b'],
-    ['screenoff', '息屏', '🌙', '#8b5cf6'], ['lock', '锁定', '🔒', '#ef4444'], ['settings', '设置', '⚙️', '#94a3b8'],
+    ['terminal', shortcutName('terminal'), '⌨️', '#4b5563'], ['code', 'VS Code', '📝', '#2f80ed'], ['browser', shortcutName('browser'), '🌐', '#0ea5e9'],
+    ['files', shortcutName('files'), '📁', '#e5b84b'], ['music', 'Spotify', '🎧', '#1db954'], ['chat', 'Discord', '💬', '#6366f1'],
+    ['snip', shortcutName('snip'), '✂️', '#14b8a6'], ['taskmgr', shortcutName('taskmgr'), '📊', '#22c55e'], ['mute', shortcutName('mute'), '🔇', '#f59e0b'],
+    ['screenoff', shortcutName('screenoff'), '🌙', '#8b5cf6'], ['lock', shortcutName('lock'), '🔒', '#ef4444'], ['settings', shortcutName('settings'), '⚙️', '#94a3b8'],
   ].map(([id, label, icon, color]) => ({ id, label, icon, color, cmd: id === 'mute' ? 'builtin:mute' : 'demo', args: null, toggle: false }));
   const PAGES = ['home', 'dashboard', 'ai', 'work', 'system', 'procs', 'deck', 'music', 'status', 'ambient', 'world', 'daily', 'markets', 'feeds', 'focus', 'calm', 'clock', 'automation', 'planner', 'nightstand', 'weekend', 'focuswork',
     'codexbar', 'devops', 'audio-deck', 'stream-deck', 'meeting-deck', 'development-deck', 'music-deck', 'system-deck', 'desktop', 'music-visualizer', 'hermes', 'second-brain', 'weather', 'truenas', 'p16', 'g15'];
@@ -47,13 +56,13 @@
     let c = store.get('pb-demo-config', null);
     const byId = Object.fromEntries(templates.map((t) => [t.id, t]));
     if (c?.display?.language) return c;
-    window.PhoneBoxI18n?.setLang('zh');
+    window.PhoneBoxI18n?.setLang(LANGUAGE);
     const translate = (text) => window.PhoneBoxI18n?.tc(text) ?? text;
     if (c) {
       // 旧演示只翻译未改名的模板页和默认快捷键，保留布局及自定义名称。
       const defaultLabels = { terminal: 'Terminal', browser: 'Browser', files: 'Files', snip: 'Snip',
         taskmgr: 'Task Manager', mute: 'Mute', screenoff: 'Screen Off', lock: 'Lock', settings: 'Settings' };
-      c = { ...c, display: { ...c.display, language: 'zh' },
+      c = { ...c, display: { ...c.display, language: LANGUAGE },
         pages: (c.pages || []).map((p) => p.title === byId[p.id]?.title ? { ...p, title: translate(p.title) } : p),
         shortcuts: (c.shortcuts || []).map((s) => s.label === defaultLabels[s.id]
           ? { ...s, label: SHORTCUTS.find((d) => d.id === s.id)?.label ?? s.label } : s) };
@@ -79,7 +88,7 @@
       deviceSerial: null, adbPath: null,
       weather: { city: 'Tallinn', lat: 59.437, lon: 24.745, unit: 'celsius', model: '' },
       night: { enabled: false, start: '00:30', end: '07:30', brightness: 0.02 },
-      display: { language: 'zh', appearance: null, showSeconds: true, newYearShow: true, hour12: false, idleReturnSec: 0, vibrate: true, confirmHighRiskSecondTap: true, volumeKeys: true, orientation: 'landscape', theme: 'default', eInk: false, accent: '#2dd4bf',
+      display: { language: LANGUAGE, appearance: null, showSeconds: true, newYearShow: true, hour12: false, idleReturnSec: 0, vibrate: true, confirmHighRiskSecondTap: true, volumeKeys: true, orientation: 'landscape', theme: 'default', eInk: false, accent: '#2dd4bf',
         pixelShift: false, idleDimMin: 0,
         artTint: true, autoBrightness: false, nightWhenDark: false, nightWhenUnreachable: false, unreachableNightDelayMin: 5, proximityWake: true, pin: false, homeScreen: false, keepAwake: true, openOnConnect: true, followComputerLock: false,
         homePage: null, switchCountdownSec: 3, touchGraceSec: 20, minDwellSec: 15, holdMaxMin: 30 },
