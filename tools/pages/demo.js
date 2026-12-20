@@ -5,8 +5,8 @@
   'use strict';
   const ROOT = new URL('.', document.currentScript.src).href;
   const VERSION = document.currentScript.dataset.version || 'demo'; // stamped by tools/pages/build.py from the agent's version
-  // 演示界面的语言：构建时决定（tools/pages/build.py 的第二个参数）。公开演示页用中文，
-  // 界面回归测试按英文断言，因此测试用的构建传 en。
+  // The language of the demo: chosen at build time (tools/pages/build.py takes it as its second argument).
+  // The public demo page is Chinese; the interface regression tests assert English, so their build says en.
   const LANGUAGE = document.currentScript.dataset.language || 'zh';
   const realFetch = window.fetch.bind(window);
   const bc = new BroadcastChannel('phonebox-demo');
@@ -23,7 +23,8 @@
   const wave = (period, lo, hi, phase = 0, noise = 0) =>
     lo + (hi - lo) * (0.5 + 0.5 * Math.sin((2 * Math.PI * (now() - START)) / 1000 / period + phase)) + rnd(-noise, noise);
 
-  // 快捷键的名字按演示语言给出：中文演示用中文，英文构建（界面回归测试）用英文。
+  // The names of the shortcuts in the language of the demo: Chinese for the Chinese demo, English for the build
+  // the interface regression tests run against.
   const SHORTCUT_NAMES = {
     zh: { terminal: '终端', browser: '浏览器', files: '文件', snip: '截图', taskmgr: '任务管理器', mute: '静音', screenoff: '息屏', lock: '锁定', settings: '设置' },
     en: { terminal: 'Terminal', browser: 'Browser', files: 'Files', snip: 'Snip', taskmgr: 'Task Manager', mute: 'Mute', screenoff: 'Screen Off', lock: 'Lock', settings: 'Settings' },
@@ -51,24 +52,18 @@
   };
 
   async function loadConfig() {
-    const { templates, widgets } = await loadCatalog();
-    // 目录加载期间其他标签页可能已保存布局，必须在加载后读取配置。
+    // A layout that is already saved is used as it is: the panel must not wait for the catalog (templates.json) to
+    // show it, and the language stays the one the saved layout asks for.
     let c = store.get('pb-demo-config', null);
+    if (c) return c;
+    const { templates, widgets } = await loadCatalog();
+    // Another tab may have saved a layout while the catalog was loading, so read the config again.
+    c = store.get('pb-demo-config', null);
+    if (c) return c;
     const byId = Object.fromEntries(templates.map((t) => [t.id, t]));
-    if (c?.display?.language) return c;
+    // The language of the demo: the names of the catalog are translated into it, and the panel is told to use it.
     window.PhoneBoxI18n?.setLang(LANGUAGE);
     const translate = (text) => window.PhoneBoxI18n?.tc(text) ?? text;
-    if (c) {
-      // 旧演示只翻译未改名的模板页和默认快捷键，保留布局及自定义名称。
-      const defaultLabels = { terminal: 'Terminal', browser: 'Browser', files: 'Files', snip: 'Snip',
-        taskmgr: 'Task Manager', mute: 'Mute', screenoff: 'Screen Off', lock: 'Lock', settings: 'Settings' };
-      c = { ...c, display: { ...c.display, language: LANGUAGE },
-        pages: (c.pages || []).map((p) => p.title === byId[p.id]?.title ? { ...p, title: translate(p.title) } : p),
-        shortcuts: (c.shortcuts || []).map((s) => s.label === defaultLabels[s.id]
-          ? { ...s, label: SHORTCUTS.find((d) => d.id === s.id)?.label ?? s.label } : s) };
-      store.set('pb-demo-config', c);
-      return c;
-    }
     const rule = (r) => ({ enabled: true, match: null, value: null, page: null, text: null, level: null, key: null, pushValue: null, whileActive: true, shortcut: null,
       priority: 5, forSec: 0, cooldownMin: 0, days: null, during: null, countdownSec: null, op: null, arg: null, ...r });
     const action = (id, label, kind, target, value = 0) => ({ id, label, kind, target, argument: null, value, device: null });

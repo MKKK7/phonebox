@@ -180,7 +180,7 @@ public sealed class MqttConnection(ConfigStore config, ILogger<MqttConnection> l
             for (var left = time; left > TimeSpan.Zero; left -= TimeSpan.FromMilliseconds(500))
             {
                 if (signature is not null && Signature(config.Get().Mqtt) != signature) return true;
-                await Task.Delay(TimeSpan.FromMilliseconds(500), ct);
+                await Task.Delay(left < TimeSpan.FromMilliseconds(500) ? left : TimeSpan.FromMilliseconds(500), ct);
             }
         }
         catch (OperationCanceledException) { }

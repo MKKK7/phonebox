@@ -64,6 +64,7 @@ def build(out, language='zh'):
 
 
 if __name__ == '__main__':
-    # 演示的语言：默认中文（公开演示页），界面回归测试用英文断言，因此测试用的构建传 en。
+    # The language of the demo: Chinese for the public demo page. The interface regression tests assert English,
+    # so their build passes en.
     lang = sys.argv[2] if len(sys.argv) > 2 else 'zh'
     build(Path(sys.argv[1] if len(sys.argv) > 1 else '_site').resolve(), language=lang)
