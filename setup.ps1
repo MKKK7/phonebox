@@ -5,11 +5,11 @@
 .DESCRIPTION
   Run it from a normal PowerShell window (not "Run as administrator"):
 
-    irm https://raw.githubusercontent.com/ersinkoc/phonebox/main/setup.ps1 | iex
+    irm https://raw.githubusercontent.com/MKKK7/phonebox/main/setup.ps1 | iex
 
   With options:
 
-    & ([scriptblock]::Create((irm https://raw.githubusercontent.com/ersinkoc/phonebox/main/setup.ps1))) -NoPhone
+    & ([scriptblock]::Create((irm https://raw.githubusercontent.com/MKKK7/phonebox/main/setup.ps1))) -NoPhone
 
   What it does, asking first before anything outside the PhoneBox folders:
     1. Checks this PC (Windows 10/11 x64 or Windows 11 ARM64) and finds the latest PhoneBox release.
@@ -58,7 +58,7 @@ param(
 # Checked here, not with [ValidateRange]: after "irm ... | iex" the parameter's default 0 fails the attribute before the script runs.
 if ($PSBoundParameters.ContainsKey('Port') -and ($Port -lt 1024 -or $Port -gt 65535)) { throw '-Port must be between 1024 and 65535.' }
 
-$Repo = 'ersinkoc/phonebox'
+$Repo = 'MKKK7/phonebox'
 $Package = 'com.mkkk7.phonebox'
 $DefaultPort = 8765
 # browsers open no page on these (the Fetch Standard's bad ports), so the settings page could not be reached there
